@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Joy of Tiling</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0b1020 0%, #1a1f3a 100%);
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 14px;
+    }
+    
+    @media (max-width: 768px) {
+      body {
+        padding: 2px;
+        font-size: 12px;
+      }
+    }
+    
+    .game-container {
+      max-width: 1000px;
+      width: 100%;
+      max-width: min(100vw - 20px, 1000px);
+    }
+    
+    h1 {
+      text-align: center;
+      margin-bottom: 15px;
+      font-size: 2em;
+      background: linear-gradient(45deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 1.5em;
+        margin-bottom: 10px;
+      }
+    }
+    
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 15px;
+      padding: 15px;
+      background: rgba(31, 41, 66, 0.5);
+      border-radius: 10px;
+      border: 1px solid rgba(96, 165, 250, 0.2);
+    }
+    
+    @media (max-width: 768px) {
+      .controls {
+        gap: 8px;
+        margin-bottom: 10px;
+        padding: 10px;
+        border-radius: 8px;
+      }
+    }
+    
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    label {
+      font-weight: 600;
+      color: #cbd5e1;
+      font-size: 0.9em;
+    }
+    
+    select, button {
+      padding: 6px 10px;
+      font-size: 13px;
+      border: none;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.8);
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(96, 165, 250, 0.3);
+    }
+    
+    @media (max-width: 768px) {
+      select, button {
+        padding: 5px 8px;
+        font-size: 11px;
+        border-radius: 4px;
+      }
+    }
+    
+    select:hover, button:hover {
+      background: rgba(51, 65, 85, 0.9);
+      border-color: rgba(96, 165, 250, 0.5);
+    }
+    
+    button {
+      font-weight: 600;
+      padding: 8px 15px;
+      background: linear-gradient(45deg, #3b82f6, #8b5cf6);
+      border: none;
+    }
+    
+    @media (max-width: 768px) {
+      button {
+        padding: 6px 10px;
+        font-size: 10px;
+      }
+    }
+    
+    button:hover {
+      background: linear-gradient(45deg, #2563eb, #7c3aed);
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+    }
+    
+    .game-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    @media (max-width: 768px) {
+      .game-area {
+        gap: 10px;
+      }
+    }
+    
+    canvas {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border: 2px solid rgba(96, 165, 250, 0.3);
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+      max-width: 100%;
+      height: auto;
+    }
+    
+    .tray {
+      display: flex;
+      gap: 10px;
+      padding: 15px;
+      background: rgba(31, 41, 66, 0.5);
+      border-radius: 10px;
+      border: 1px solid rgba(96, 165, 250, 0.2);
+      flex-wrap: wrap;
+      justify-content: center;
+      min-height: 60px;
+      align-items: center;
+    }
+    
+    @media (max-width: 768px) {
+      .tray {
+        gap: 8px;
+        padding: 10px;
+        min-height: 50px;
+        border-radius: 8px;
+      }
+    }
+    
+    .piece {
+      border: 3px solid rgba(96, 165, 250, 0.3);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: rgba(15, 23, 42, 0.8);
+      user-select: none;
+    }
+    
+    .piece:hover {
+      border-color: rgba(96, 165, 250, 0.6);
+      transform: scale(1.05);
+      box-shadow: 0 4px 20px rgba(96, 165, 250, 0.2);
+    }
+    
+    .piece.selected {
+      border-color: #22c55e;
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
+      transform: scale(1.1);
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .instructions {
+      text-align: center;
+      padding: 10px;
+      background: rgba(31, 41, 66, 0.3);
+      border-radius: 8px;
+      margin-bottom: 15px;
+      color: #cbd5e1;
+      font-size: 0.85em;
+    }
+    
+    @media (max-width: 768px) {
+      .instructions {
+        padding: 8px;
+        margin-bottom: 10px;
+        font-size: 0.75em;
+        border-radius: 6px;
+      }
+    }
+    
+    #history {
+      margin-top: 20px;
+      max-height: 150px;
+      overflow-y: auto;
+      width: 100%;
+      background: rgba(31, 41, 66, 0.5);
+      padding: 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(96, 165, 250, 0.2);
+    }
+    
+    @media (max-width: 768px) {
+      #history {
+        margin-top: 15px;
+        max-height: 120px;
+        padding: 10px;
+        border-radius: 8px;
+      }
+    }
+    
+    #history h3 {
+      margin-bottom: 10px;
+      color: #60a5fa;
+      text-align: center;
+      font-size: 1em;
+    }
+    
+    @media (max-width: 768px) {
+      #history h3 {
+        font-size: 0.9em;
+        margin-bottom: 8px;
+      }
+    }
+    
+    .history-content {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+    
+    .history-item {
+      width: 80px;
+      height: 60px;
+      border: 2px solid rgba(96, 165, 250, 0.3);
+      border-radius: 6px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    @media (max-width: 768px) {
+      .history-item {
+        width: 60px;
+        height: 45px;
+        border-radius: 4px;
+      }
+    }
+    
+    .success-message {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(45deg, #10b981, #06d6a0);
+      color: white;
+      padding: 20px 40px;
+      border-radius: 15px;
+      font-size: 1.2em;
+      font-weight: bold;
+      box-shadow: 0 8px 32px rgba(16, 185, 129, 0.4);
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    
+    .success-message.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <h1>🎯 Joy of Tiling</h1>
+    
+    <div class="instructions">
+      💡 <strong>How to play:</strong> Click a piece to select it (green border), then click on the board to place it!
+    </div>
+    
+    <div class="controls">
+      <div class="control-group">
+        <label for="rowsSelect">Rows</label>
+        <select id="rowsSelect"></select>
+      </div>
+      <div class="control-group">
+        <label for="colsSelect">Columns</label>
+        <select id="colsSelect"></select>
+      </div>
+      <div class="control-group">
+        <label for="scenarioSelect">Puzzle Type</label>
+        <select id="scenarioSelect">
+          <option value="L">L-shaped Triominos</option>
+          <option value="S">2×2 Squares</option>
+          <option value="C">Mixed Shapes</option>
+          <option value="D">Mixed + 1×1 Square</option>
+        </select>
+      </div>
+    </div>
+    
+    <div class="game-area">
+      <canvas id="board"></canvas>
+      <div class="tray"></div>
+      <div class="action-buttons">
+        <button id="undoBtn">↶ Undo</button>
+        <button id="newAttemptBtn">🔄 New Attempt</button>
+        <button id="saveBtn">💾 Save Image</button>
+        <button id="clearHistoryBtn">🗑️ Clear History</button>
+      </div>
+    </div>
+    
+    <div id="history">
+      <h3>🏆 Completed Puzzles</h3>
+      <div class="history-content"></div>
+    </div>
+  </div>
+  
+  <div id="successMessage" class="success-message">
+    🎉 Puzzle Complete! Well done!
+  </div>
+
+  
+</body>
+</html>
